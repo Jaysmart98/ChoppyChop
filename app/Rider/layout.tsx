@@ -5,9 +5,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <nav className="w-64 border-r border-slate-800 p-6">
         <h2 className="font-bold text-xl mb-8">RiderPanel</h2>
         <ul className="space-y-4">
-          <li><a href="/Rider" className="text-slate-400 hover:text-white">Overview</a></li>
-          <li><a href="/Rider/active-trip" className="text-slate-400 hover:text-white">Active Trip</a></li>
-          <li><a href="/Rider/history" className="text-slate-400 hover:text-white">Trip History</a></li>
+          <li><a href="/rider" className="text-slate-400 hover:text-white">Overview</a></li>
+          <li><a href="/rider/active-trip" className="text-slate-400 hover:text-white">Active Trip</a></li>
+          <li><a href="/rider/history" className="text-slate-400 hover:text-white">Trip History</a></li>
         </ul>
       </nav>
 

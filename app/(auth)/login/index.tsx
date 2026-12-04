@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import {useForm} from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { gql } from "graphql-tag";
@@ -15,6 +15,21 @@ const loginSchema = z.object({
 });
 
 type LoginSchemaType = z.infer<typeof loginSchema>;
+
+type LoginResponse = {
+  login: {
+    token: string;
+    user: {
+      id: string;
+      email: string;
+      role: "customer" | "vendor" | "rider" | "admin";
+    };
+  };
+};
+
+type LoginVariables = {
+  input: LoginSchemaType;
+};
 
 const LOGIN_USER = gql`
   mutation login($input: LoginInput!) {
@@ -34,7 +49,20 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [login, { loading }] = useMutation(LOGIN_USER);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("registered") === "success") {
+      setSuccessMsg("Your account has been created successfully! Please log in.");
+      // Remove the query parameter from the address bar.
+      window.history.replaceState({}, "", "/login");
+    }
+  }, []);
+
+
+  const [login, { loading }] = useMutation<LoginResponse, LoginVariables>(
+    LOGIN_USER
+  );
 
   const { 
     register, 
@@ -48,17 +76,28 @@ export default function LoginForm() {
     setErrorMsg(null);
     try {
       const { data } = await login({ variables: { input: values } });
-      const { token, user } = data.login;
+    if (!data) {
+        throw new Error("Login failed. No response received.");
+    }
+    const { token, user } = data.login;
 
-      const response = await fetch("/api/setcookies", {
+    const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
-      });
+    });
 
       if (response.status === 200) {
         const userRole = user.role.toLowerCase();
-        router.push(userRole === "customer" ? "/" : `/dashboard/${userRole}`);
+        if (userRole === "customer") {
+          router.push("/home");
+        } else if (userRole === "vendor") {
+          router.push("/vendor");
+        } else if (userRole === "rider") {
+          router.push("/rider");
+        } else if (userRole === "admin") {
+          router.push("/admin");
+        }
         router.refresh();
       } else {
         throw new Error("Failed to configure authentication session.");
@@ -172,6 +211,12 @@ export default function LoginForm() {
           <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-xl text-sm mb-5 font-medium">
             {errorMsg}
           </div>
+        )}
+        
+        {successMsg && (
+        <div className="bg-green-50 border border-green-100 text-green-700 px-4 py-3 rounded-xl text-sm mb-5 font-medium">
+          {successMsg}
+        </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">

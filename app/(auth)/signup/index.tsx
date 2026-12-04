@@ -14,24 +14,40 @@ const signupSchema = z.object({
   email: z.string().email("Invalid email address"),
   phone: z.string().min(10, "Please enter a valid phone number"),
   password: z.string().min(6, "Password must be at least 6 characters"),
-role: z.enum(["customer", "vendor", "rider"], {
-    invalid_type_error: "Please select a valid account type",
-    required_error: "Please select your account type",
-  }),
-});
+  confirmPassword: z.string().min(6, "Please confirm your password"),
+  role: z.enum(["customer", "vendor", "rider"]), 
+})
+   .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
 
 type SignupSchemaType = z.infer<typeof signupSchema>;
 
+type RegisterResponse = {
+  registerUser: {
+    token: string;
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      phone: string;
+      role: "customer" | "vendor" | "rider" | "admin";
+    };
+  };
+};
+
 const REGISTER_USER = gql`
-  mutation registeruser($name: String!, $email: String!, $phone: String!, $password: String!, $role: String!) {
-    registeruser(name: $name, email: $email, phone: $phone, password: $password, role: $role) {
+  mutation RegisterUser($input: RegisterUserInput!) {
+    registerUser(input: $input) {
+      token
       user {
         id
         name
         email
+        phone
         role
       }
-      token
     }
   }
 `;
@@ -40,8 +56,7 @@ export default function SignupForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const [registeruser, { loading }] = useMutation(REGISTER_USER);
+  const [registeruser, { loading }] = useMutation<RegisterResponse>(REGISTER_USER);
 
   const {
     register,
@@ -58,26 +73,38 @@ export default function SignupForm() {
 
   const onSubmit = async (values: SignupSchemaType) => {
     setErrorMsg(null);
+  
     try {
-      const { data } = await registeruser({ variables: values });
-      const { token, user } = data.registeruser;
-
-      const response = await fetch("/api/setcookies", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+      const {
+        confirmPassword: _confirmPassword,
+        ...input
+      } = values;
+  
+      const response = await registeruser({
+        variables: { input },
       });
-
-      if (response.status === 200) {
-        if (user.role === "rider") router.push("/dashboard/rider");
-        else if (user.role === "vendor") router.push("/dashboard/vendor");
-        else router.push("/");
-        router.refresh();
-      } else {
-        throw new Error("Failed to create session.");
+  
+      const result = response.data?.registerUser;
+  
+      if (!result) {
+        throw new Error("No response received from server.");
       }
-    } catch (error: any) {
-      setErrorMsg(error.message || "An error occurred during account creation.");
+  
+      setErrorMsg(null);
+
+      // Account created successfully.
+      // Send the user to the login page.
+      router.push("/login?registered=success");
+  
+      router.refresh();
+    } catch (error: unknown) {
+      console.error("Signup error:", error);
+  
+      setErrorMsg(
+        error instanceof Error
+          ? error.message
+          : "An error occurred during account creation."
+      );
     }
   };
 
@@ -226,16 +253,46 @@ export default function SignupForm() {
           ))}
 
           {/* Password */}
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">Password</label>
-            <input
-              {...register("password")}
-              type={showPassword ? "text" : "password"}
-              placeholder="Create password"
-              className="w-full px-4 py-3 bg-[#F4F4F4] rounded-xl placeholder-gray-400 text-gray-900 border border-transparent focus:border-[#00A859] outline-none"
-            />
-            {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
-          </div>
+        <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">Password</label>
+        <div className="relative">
+          <input
+            {...register("password")}
+            type={showPassword ? "text" : "password"}
+            placeholder="Create password"
+            className="w-full px-4 py-3 bg-[#F4F4F4] rounded-xl placeholder-gray-400 text-gray-900 border border-transparent focus:border-[#00A859] outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-3.5 text-xs font-bold text-gray-500"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+        {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
+      </div>
+
+      {/* Confirm Password */}
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+          Confirm Password
+        </label>
+
+        <input
+          {...register("confirmPassword")}
+          type="password"
+          placeholder="Confirm your password"
+          className="w-full px-4 py-3 bg-[#F4F4F4] rounded-xl placeholder-gray-400 text-gray-900 border border-transparent focus:border-[#00A859] outline-none"
+        />
+
+        {errors.confirmPassword && (
+          <p className="text-red-500 text-xs mt-1">
+            {errors.confirmPassword.message}
+          </p>
+        )}
+      </div>
+
 
           <button type="submit" disabled={loading} className="w-full py-4 bg-[#00A859] text-white font-bold rounded-xl hover:bg-[#00914C]">
             {loading ? "Creating..." : "Sign Up"}

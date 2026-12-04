@@ -1,6 +1,12 @@
 import { SignJWT, jwtVerify } from 'jose';
 
-const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET || "supersecretkey");
+const secret = process.env.JWT_SECRET;
+
+if (!secret) {
+  throw new Error("JWT_SECRET is missing from environment variables");
+}
+
+const JWT_SECRET = new TextEncoder().encode(secret);
 
 export async function createToken(payload: any) {
   return await new SignJWT(payload)

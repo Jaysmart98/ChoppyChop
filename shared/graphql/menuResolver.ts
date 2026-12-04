@@ -11,7 +11,7 @@ export const menuResolvers = {
   Mutation: {
     addMenuItem: async (_: any, { input }: any, context: any) => {
       // Optional: Add check to ensure only vendors can add items
-      // if (context.user?.role !== "VENDOR") throw new GraphQLError("Unauthorized");
+      if (context.user?.role !== "VENDOR") throw new GraphQLError("Unauthorized");
 
       const newItem = await Menu.create(input);
       return newItem;

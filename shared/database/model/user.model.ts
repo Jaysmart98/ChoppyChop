@@ -1,12 +1,43 @@
-import mongoose from "mongoose"
+import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema({
-    name: { type: String, required: true, trim: true },
-    email: { type: String, unique: true, required: true },
-    role: { type: String, enum: ["user", "admin"], default: "user", required: true },
-    password: { type: String, required: true }
-}, { timestamps: true })
+const userSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
+    },
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
 
-export default User;
+    phone: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    role: {
+      type: String,
+      enum: ["customer", "vendor", "rider", "admin"],
+      default: "customer",
+      required: true,
+    },
+
+    password: {
+      type: String,
+      required: true,
+    },
+  },
+  { timestamps: true }
+);
+
+const usermodel =
+  mongoose.models.user || mongoose.model("user", userSchema);
+
+export default usermodel;

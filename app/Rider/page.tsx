@@ -36,9 +36,8 @@ export default function RiderDashboard() {
 
       {/* Main Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Active Trip Section (Linked to /Rider/active-trip) */}
-        <Link href="/Rider/active-trip" className="lg:col-span-2 group">
+      
+        <Link href="/rider/active-trip" className="lg:col-span-2 group">
           <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-lg group-hover:border-blue-500/50 transition-all">
             <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
               <MapPin className="text-blue-500" /> Active Trip
@@ -59,7 +58,7 @@ export default function RiderDashboard() {
         <div className="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-lg">
           <h2 className="text-lg font-bold text-white mb-6">Quick Actions</h2>
           <div className="space-y-4">
-            <Link href="/Rider/history" className="block">
+            <Link href="/rider/history" className="block">
               <ActionButton label="Trip History" icon={<History size={18} />} />
             </Link>
             <ActionButton label="View Schedule" icon={<Calendar size={18} />} />

@@ -2,30 +2,37 @@
 import React from "react";
 import { useQuery } from "@apollo/client/react";
 import { gql } from "graphql-tag";
-import { 
-  User, MapPin, CreditCard, Gift, Users, 
-  Settings, HelpCircle, ShieldCheck, ChevronRight 
-} from "lucide-react";
+import { User, MapPin, CreditCard, Gift, Users, Settings, HelpCircle, ShieldCheck, ChevronRight } from "lucide-react";
 
-// GraphQL query to match your schema
+
 const GET_ME = gql`
   query GetMe {
     me {
-      profile {
-        firstName
-        lastName
-      }
+      id
+      name
       email
+      phone
+      role
     }
   }
 `;
 
-export default function ProfilePage() {
-  const { data, loading } = useQuery(GET_ME);
+type GetMeResponse = {
+  me: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    role: string;
+  } | null;
+};
 
-  // Fallback to "Loading" or empty if data is still being fetched
+export default function ProfilePage() {
+  const { data, loading, error } = useQuery<GetMeResponse>(GET_ME);
   const user = data?.me;
-  const fullName = user ? `${user.profile.firstName} ${user.profile.lastName}` : "Loading...";
+  const fullName = loading
+    ? "Loading..."
+    : user?.name || "User";
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-500 pb-12">
@@ -35,7 +42,9 @@ export default function ProfilePage() {
           <User size={40} />
         </div>
         <h2 className="text-xl font-black dark:text-white">{fullName}</h2>
-        <p className="text-slate-400 text-sm">{user?.email || ""}</p>
+        <p className="text-slate-400 text-sm">
+          {error ? "Unable to load profile" : user?.email || ""}
+        </p>
         
         <div className="flex justify-center gap-4 mt-4">
           <div className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded-xl text-sm font-bold dark:text-slate-200">
