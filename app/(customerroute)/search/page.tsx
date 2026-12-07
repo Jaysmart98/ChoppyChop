@@ -15,7 +15,7 @@ export default function SearchPage() {
       {/* Search Header */}
       <div className="sticky top-0 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
         <div className="relative group">
-          <Search className="absolute left-4 top-4 text-emerald-500" />
+          <Search className="w-full rounded-2xl border-2 border-emerald-800 bg-[#14251b] py-4 pl-14 pr-12 text-sm font-medium text-white shadow-sm outline-none transition placeholder:text-slate-400 hover:border-emerald-500 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15" />
           <input 
             autoFocus
             value={query}
