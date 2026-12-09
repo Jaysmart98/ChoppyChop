@@ -1,7 +1,7 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Search,
   MapPin,
@@ -35,6 +35,14 @@ type MenuProduct = {
   isAvailable?: boolean;
 };
 
+type CartItem = {
+  _id: string;
+  name: string;
+  price: number;
+  img: string;
+  quantity: number;
+};
+
 const categories = [
   { name: "All", icon: Utensils, description: "Everything delicious" },
   { name: "Food", icon: Utensils, description: "Meals and dishes" },
@@ -59,7 +67,53 @@ export default function MenuMarketplace({
   const [category, setCategory] = useState("All");
   const [sort, setSort] = useState("recommended");
   const [favorites, setFavorites] = useState<string[]>([]);
-  const [basketCount, setBasketCount] = useState(0);
+
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    const savedCart = localStorage.getItem("choppychop-cart");
+    if (savedCart) {
+      try {
+        setCartItems(JSON.parse(savedCart));
+      } catch {
+        localStorage.removeItem("choppychop-cart");
+      }
+    }
+  }, []);
+
+  const basketCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  function addToCart(product: MenuProduct) {
+    setCartItems((currentItems) => {
+      const existingItem = currentItems.find(
+        (item) => item._id === product._id
+      );
+
+      const updatedCart = existingItem
+        ? currentItems.map((item) =>
+            item._id === product._id
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          )
+        : [
+            ...currentItems,
+            {
+              _id: product._id,
+              name: product.name,
+              price: product.price,
+              img: product.img || "",
+              quantity: 1,
+            },
+          ];
+
+      localStorage.setItem("choppychop-cart", JSON.stringify(updatedCart));
+
+      return updatedCart;
+    });
+  }
 
   const filteredProducts = useMemo(() => {
     let result = products.filter((product) => {
@@ -142,28 +196,28 @@ export default function MenuMarketplace({
           </div>
 
           <div className="flex items-center gap-2">
-            <a
-              href="/profile"
-              className="hidden rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:block"
-            >
-              My Account
-            </a>
+          <Link
+            href="/orders"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 sm:px-4 sm:text-sm dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+          >
+            Order History
+          </Link>
 
-            <button
-              type="button"
-              onClick={() =>
-                alert(`You have ${basketCount} item(s) in your demo basket.`)
-              }
-              className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-95"
-              aria-label="View basket"
-            >
-              <ShoppingBag size={21} />
-              {basketCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-orange-500 text-xs font-black text-white dark:border-[#0d1b14]">
-                  {basketCount}
-                </span>
-              )}
-            </button>
+          <Link
+            href="/profile"
+            className="hidden rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:block"
+          >
+            My Account
+          </Link>
+
+            <Link href="/cart" className="relative flex items-center justify-center">
+            <ShoppingBag className="h-6 w-6" />
+            {basketCount > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">
+                {basketCount}
+              </span>
+            )}
+          </Link>
           </div>
         </div>
       </header>
@@ -475,9 +529,7 @@ export default function MenuMarketplace({
 
                         <button
                           type="button"
-                          onClick={() =>
-                            setBasketCount((count) => count + 1)
-                          }
+                          onClick={() => addToCart(product)}
                           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-90"
                           aria-label={`Add ${product.name} to basket`}
                         >

@@ -1,5 +1,5 @@
+
 import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge";
-import type { IResolvers } from "@graphql-tools/utils";
 
 import { userTypeDefs } from "./userTypedef";
 import { userResolvers } from "./userResolver";
@@ -11,7 +11,7 @@ export const typeDefs = mergeTypeDefs([
   menuTypeDefs,
 ]);
 
-export const resolvers: IResolvers = mergeResolvers([
+export const resolvers = mergeResolvers([
   userResolvers,
   menuResolvers,
 ]);
