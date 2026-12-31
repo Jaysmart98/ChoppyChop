@@ -9,6 +9,15 @@ import { verifyToken } from "@/shared/lib/auth";
 
 export const runtime = "nodejs";
 
+// Type definition for an order item
+type OrderItem = {
+  menuItem: mongoose.Types.ObjectId;
+  name: string;
+  price: number;
+  img?: string;
+  quantity: number;
+};
+
 export async function GET() {
   try {
     const cookieStore = await cookies();
@@ -67,13 +76,15 @@ export async function GET() {
       address: order.address,
       paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
-      items: order.items.map((item) => ({
+
+      items: order.items.map((item: OrderItem) => ({
         _id: item.menuItem.toString(),
         name: item.name,
         price: item.price,
         img: item.img || "",
         quantity: item.quantity,
       })),
+
       subtotal: order.subtotal,
       deliveryFee: order.deliveryFee,
       total: order.total,
