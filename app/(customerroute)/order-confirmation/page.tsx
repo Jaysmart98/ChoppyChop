@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   Package,
+  Bike,
   MapPin,
   Phone,
   User,
