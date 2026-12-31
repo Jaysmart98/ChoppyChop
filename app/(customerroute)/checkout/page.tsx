@@ -139,39 +139,36 @@ export default function CheckoutPage() {
         return;
       }
 
-      // CASH ON DELIVERY: Keep the existing local checkout flow.
-      const order = {
-        id: `CC-${Date.now()}`,
-        customer: form.fullName.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        address: form.address.trim(),
-        instructions: form.instructions.trim(),
-        paymentMethod: form.paymentMethod,
-        items: cartItems,
-        subtotal,
-        deliveryFee,
-        total,
-        status: "Pending",
-        createdAt: new Date().toISOString(),
-      };
+      // CASH ON DELIVERY: Create the order securely in MongoDB.
+      const response = await fetch("/api/orders/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          address: form.address.trim(),
+          instructions: form.instructions.trim(),
+          items: cartItems.map((item) => ({
+            _id: item._id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
 
-      const existingOrders = JSON.parse(
-        localStorage.getItem("choppychop-orders") || "[]"
-      );
+      const result = await response.json();
 
-      if (!Array.isArray(existingOrders)) {
-        throw new Error("Invalid order data");
+      if (!response.ok || !result.orderId) {
+        throw new Error(
+          result.message || "Unable to place your order. Please try again."
+        );
       }
 
-      localStorage.setItem(
-        "choppychop-orders",
-        JSON.stringify([order, ...existingOrders])
-      );
-
+      // Clear the cart only after the server successfully creates the order.
       localStorage.removeItem("choppychop-cart");
 
-      window.location.href = `/order-confirmation?id=${order.id}`;
+      window.location.href = `/order-confirmation?id=${result.orderId}`;
+      return;
+  
     } catch (err) {
       setError(
         err instanceof Error

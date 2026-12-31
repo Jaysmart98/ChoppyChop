@@ -33,6 +33,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+
+    // Rider availability
+    isOnline: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );
